@@ -1,6 +1,17 @@
-import { createViteConfig } from "@lernu/config/vite";
+import { resolve } from "node:path";
 
-export default createViteConfig({
-  port: 43232,
-  proxyTarget: "http://music.dev.lernu.cc:43220",
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": resolve(process.cwd(), "src"),
+    },
+  },
+  plugins: [react({ compiler: true }), tailwindcss()],
+  server: {
+    port: 43232,
+  },
 });

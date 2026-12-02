@@ -1,16 +1,17 @@
 {
-  "name": "@lernu/web-music",
+  "name": "music-toolbox",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "license": "AGPL-3.0-only",
-  "description": "Learn Music — Vite + React SPA (TanStack Router) for the lernu.cc music tools.",
+  "license": "MIT",
+  "description": "Music practice toolbox — pitch training, recorder and tin whistle fingering (Vite + React).",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 43232",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
+  "workspaces": ["packages/*"],
   "dependencies": {
     "@goddonebianu/design-system": "workspace:*",
     "@lernu/i18n": "workspace:*",
