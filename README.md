@@ -15,6 +15,12 @@
 - **竖笛指法（Recorder Fingering）** — 按调性与唱名（solfège）查询竖笛指法图，支持音阶预设与序列播放。
 - **哨笛指法（Tin Whistle Fingering）** — D 调哨笛指法（含第三八度），支持序列播放。
 
+![音乐工具箱首页](screenshots/home.png)
+
+![竖笛指法：C 大调音阶](screenshots/recorder-fingering.png)
+
+![手机宽度下的首页](screenshots/mobile.png)
+
 ## 快速开始
 
 ```bash
