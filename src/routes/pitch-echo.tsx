@@ -1,182 +1,136 @@
 import { useEffect, useRef, useState } from "react";
-import { createRoute } from "@tanstack/react-router";
-import { useTranslation } from "@lernu/i18n/react";
-import { toast } from "sonner";
+import { PitchDetector } from "pitchy";
+import { t } from "../lib/i18n";
+import { keyPosition } from "../lib/piano";
 
-import { Button } from "@goddonebianu/design-system/button";
-import { Card } from "@goddonebianu/design-system/card";
-import { Container } from "@goddonebianu/design-system/container";
-import { Heading } from "@goddonebianu/design-system/heading";
-import { Range } from "@goddonebianu/design-system/range";
-
-import MyCanvas from "@/components/my-canvas";
-import Piano from "@/components/piano";
-import { useGlobalStore } from "@/global-store";
-import { aCanvasDraw, mCanvasDraw } from "@/lib/canvas";
-import {
-  BLACK_KEY_COUNT,
-  DEFAULT_SONG_URL,
-  ENABLE_AUDIO,
-  LANDSCAPE_BREAKPOINT_PX,
-  RENDER_FPS,
-  START_Y_M,
-  WHITE_KEY_COUNT,
-} from "@/lib/config";
-import { useAudioFilePitch } from "@/lib/use-audio-file-pitch";
-import { useMicPitch } from "@/lib/use-mic-pitch";
-
-import { rootRoute } from "@/routes/root";
-
-export const pitchEchoRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/pitch-echo",
-  component: PitchEchoPage,
-});
-
-function PitchEchoPage() {
-  const { t } = useTranslation();
-  const mCanvasRef = useRef<HTMLCanvasElement>(null);
-  const aCanvasRef = useRef<HTMLCanvasElement>(null);
-
-  const { dbThreshold, setDbThreshold } = useGlobalStore();
-
-  const [playBeginTime, setPlayBeginTime] = useState<null | number>(null);
-  const [mWhiteKeysPressed, setMWhiteKeysPressed] = useState(() =>
-    Array.from({ length: WHITE_KEY_COUNT }, () => false),
-  );
-  const [mBlackKeysPressed, setMBlackKeysPressed] = useState(() =>
-    Array.from({ length: BLACK_KEY_COUNT }, () => false),
-  );
+const whites = Array.from({ length: 35 }, (_, i) => i);
+export function PitchEcho() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const threshold = useRef<HTMLInputElement>(null);
+  const [db, setDb] = useState(-50);
   const [running, setRunning] = useState(false);
-  const [isFirstInterval, setIsFirstInterval] = useState(true);
-  const {
-    pitchResult: mPitch,
-    mInit,
-    mCleanup,
-  } = useMicPitch({
-    onError: () => toast.error(t("common.micError")),
-  });
-  const mPitchRef = useRef(mPitch);
-  useEffect(() => {
-    mPitchRef.current = mPitch;
-  });
-  const { pitchList, aInit } = useAudioFilePitch(DEFAULT_SONG_URL, {
-    onError: () => toast.error(t("common.micError")),
-  });
+  const [error, setError] = useState(false);
+  const [key, setKey] = useState<number | null>(null);
 
-  const mBlockQueue = useRef<
-    Array<{ type: "white" | "black"; index: number; y: number; len: number }>
-  >([]);
-  const aBlockQueue = useRef<
-    Array<{ type: "white" | "black"; index: number; y: number; len: number }>
-  >([]);
-  const timer = useRef<number | null>(null);
   useEffect(() => {
-    timer.current = window.setInterval(() => {
-      if (ENABLE_AUDIO) {
-        if (!pitchList.length) return;
-        if (isFirstInterval) {
-          const audio = new Audio(DEFAULT_SONG_URL);
-          audio.play();
-          setPlayBeginTime(Date.now());
-          setIsFirstInterval(false);
-        }
-        aCanvasDraw({
-          canvasRef: aCanvasRef,
-          blockQueue: aBlockQueue,
-          playBeginTime: playBeginTime,
-          pitchList: pitchList,
-        });
+    if (!running) return;
+    let ctx: AudioContext | undefined;
+    let stream: MediaStream | undefined;
+    let frame = 0;
+    let cancelled = false;
+    async function listen() {
+      const audio = (ctx = new AudioContext());
+      await audio.resume();
+      if (cancelled) return;
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (cancelled) {
+        mic.getTracks().forEach((track) => track.stop());
+        return;
       }
-      mCanvasDraw({
-        pitch: mPitchRef.current.pitch,
-        canvasRef: mCanvasRef,
-        setWhiteKeysPressed: setMWhiteKeysPressed,
-        setBlackKeysPressed: setMBlackKeysPressed,
-        blockQueue: mBlockQueue,
-      });
-    }, 1000 / RENDER_FPS);
-    return () => {
-      if (timer.current) window.clearInterval(timer.current);
-    };
-  }, [isFirstInterval, pitchList, playBeginTime]);
-
-  useEffect(() => {
-    return () => {
-      mCleanup();
-    };
-    // Unmount-only: mCleanup closes the mic/AudioContext and resets refs, so it
-    // must not re-run on every pitch-driven render (StrictMode double-invokes it).
-  }, []);
-
-  useEffect(() => {
-    const check = () => {
-      if (
-        window.innerWidth < LANDSCAPE_BREAKPOINT_PX &&
-        window.innerWidth < window.innerHeight
-      ) {
-        toast(t("pitchEcho.landscapeHint"), {
-          duration: 5000,
-          id: "landscape-hint",
-        });
+      stream = mic;
+      mic.getAudioTracks()[0]!.onended = () => setRunning(false);
+      const analyser = audio.createAnalyser();
+      audio.createMediaStreamSource(mic).connect(analyser);
+      const detector = PitchDetector.forFloat32Array(analyser.fftSize);
+      const input = new Float32Array(analyser.fftSize);
+      const view = canvas.current!;
+      const draw = view.getContext("2d")!;
+      draw.clearRect(0, 0, view.width, view.height);
+      draw.fillStyle = "#0f766e";
+      let last = 0;
+      function update(time: number) {
+        frame = requestAnimationFrame(update);
+        const rows = Math.floor((time - last) * 0.06);
+        if (rows < 1) return;
+        last += rows / 0.06;
+        analyser.getFloatTimeDomainData(input);
+        detector.minVolumeAbsolute =
+          10 ** (threshold.current!.valueAsNumber / 20);
+        const [hz, clarity] = detector.findPitch(input, audio.sampleRate);
+        const position = clarity >= 0.8 ? keyPosition(hz) : null;
+        setKey(position);
+        draw.globalCompositeOperation = "copy";
+        draw.drawImage(view, 0, rows);
+        draw.globalCompositeOperation = "source-over";
+        if (position !== null)
+          draw.fillRect(position * 24 - 3, 0, 6, Math.min(rows, 6));
       }
+      last = performance.now();
+      frame = requestAnimationFrame(update);
+    }
+    listen().catch(() => {
+      if (!cancelled) {
+        setError(true);
+        setRunning(false);
+      }
+    });
+    const leave = () => setRunning(false);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      stream?.getTracks().forEach((track) => track.stop());
+      void ctx?.close();
+      setKey(null);
     };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, [t]);
+  }, [running]);
 
   return (
-    <Container size="2xl" padding="sm" className="py-6">
-      <Card padding="lg" className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Heading level="h1">{t("pitchEcho.title")}</Heading>
-          <p className="text-sm text-muted-foreground">{t("pitchEcho.desc")}</p>
-        </div>
-
-        {!running && (
-          <Button
-            size="lg"
-            fullWidth
-            onClick={() => {
-              mInit();
-              if (ENABLE_AUDIO) aInit();
-              setRunning(true);
-            }}
-          >
-            {t("common.start")}
-          </Button>
-        )}
-
-        <div className="flex w-full items-center gap-3 text-sm">
-          <span className="shrink-0 text-muted-foreground">
-            {t("pitchEcho.dbThreshold", { value: dbThreshold })}
-          </span>
-          <Range
-            min={1}
-            max={100}
-            value={-dbThreshold}
-            onChange={(v) => setDbThreshold(-v)}
-            className="flex-1"
-          />
-        </div>
-
-        <Piano
-          whiteKeysPressed={mWhiteKeysPressed}
-          blackKeysPressed={mBlackKeysPressed}
+    <section>
+      <p>{t.home.pitchEchoDesc}</p>
+      <p className="landscape:hidden md:hidden">{t.pitchEcho.landscapeHint}</p>
+      <button
+        className={running ? "stop" : ""}
+        onClick={() => {
+          setError(false);
+          setRunning(!running);
+        }}
+      >
+        {running ? t.common.stop : t.common.start}
+      </button>
+      {error && <p role="alert">{t.common.micError}</p>}
+      <label className="flex items-center gap-3 text-sm">
+        {t.pitchEcho.dbThreshold.replace("{{value}}", String(db))}
+        <input
+          className="min-w-0 flex-1 accent-teal-700"
+          ref={threshold}
+          type="range"
+          min={-100}
+          max={-1}
+          value={db}
+          onChange={(e) => setDb(e.target.valueAsNumber)}
         />
-        <div className="relative w-full">
-          {ENABLE_AUDIO && (
-            <MyCanvas canvasRef={aCanvasRef} transparent={false} />
-          )}
-
-          <MyCanvas canvasRef={mCanvasRef} transparent={true} />
-          <div
-            style={{ marginTop: START_Y_M + "px" }}
-            className="h-1 w-full bg-foreground/50"
-          ></div>
+      </label>
+      <div>
+        <div className="flex h-28">
+          {whites.map((i) => (
+            <div
+              key={i}
+              className="relative flex-1 border border-slate-400"
+              style={{ background: key === i + 0.5 ? "#5eead4" : "white" }}
+            >
+              {i % 7 === 0 && (
+                <span className="absolute bottom-0 text-[10px]">
+                  C{2 + i / 7}
+                </span>
+              )}
+              {i % 7 !== 2 && i % 7 !== 6 && (
+                <div
+                  className="absolute -right-[30%] z-10 h-2/3 w-3/5"
+                  style={{ background: key === i + 1 ? "#0d9488" : "black" }}
+                />
+              )}
+            </div>
+          ))}
         </div>
-      </Card>
-    </Container>
+        <canvas
+          ref={canvas}
+          width={840}
+          height={380}
+          className="w-full bg-slate-50"
+        />
+      </div>
+    </section>
   );
 }

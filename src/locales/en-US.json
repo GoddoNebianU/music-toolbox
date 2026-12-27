@@ -1,8 +1,4 @@
 {
-  "navbar": {
-    "title": "Music Toolbox",
-    "home": "Home"
-  },
   "home": {
     "title": "Music Toolbox",
     "pitchEcho": "Pitch Echo",
@@ -17,11 +13,19 @@
   "common": {
     "start": "Start",
     "accuracy": "Accuracy",
-    "micError": "Microphone access failed. Please check permissions."
+    "micError": "Microphone access failed. Please check permissions.",
+    "missing": "Page not found",
+    "audioError": "Playback failed",
+    "solfege": "Solfege",
+    "presets": "Presets",
+    "clear": "Clear",
+    "backspace": "Back",
+    "noNotes": "Tap notes above to add",
+    "play": "Play",
+    "stop": "Stop",
+    "pentatonic": "Pentatonic"
   },
   "pitchEcho": {
-    "title": "Pitch Echo",
-    "desc": "Real-time mic pitch detection",
     "landscapeHint": "Rotate your device to landscape for a better experience",
     "dbThreshold": "dB threshold: {{value}}dB"
   },
@@ -32,50 +36,22 @@
     "clickToReveal": "Click to reveal",
     "listening": "Listening...",
     "clickToStart": "Click the button below to start",
-    "playing": "Playing...",
     "nextQuestion": "Next",
     "gotIt": "Got it",
-    "missedIt": "Missed it",
-    "noteNames": {
-      "C": "Do",
-      "D": "Re",
-      "E": "Mi",
-      "F": "Fa",
-      "G": "Sol",
-      "A": "La",
-      "B": "Si"
-    }
+    "missedIt": "Missed it"
   },
   "recorder": {
-    "title": "Recorder Fingering",
     "key": "Key",
-    "solfege": "Solfege",
-    "presets": "Presets",
     "majorScale": "Major",
-    "minorScale": "Natural Minor",
-    "pentatonic": "Pentatonic",
-    "clear": "Clear",
-    "backspace": "Back",
-    "noNotes": "Tap notes above to add",
-    "play": "Play",
-    "stop": "Stop"
+    "minorScale": "Natural Minor"
   },
   "tinWhistle": {
-    "title": "Tin Whistle Fingering",
     "firstOctave": "First octave",
     "secondOctave": "Second octave (overblown)",
     "thirdOctave": "Third octave (strong overblow)",
-    "solfege": "Solfege",
-    "presets": "Presets",
     "dMajor": "D Major",
     "gMajor": "G Major",
-    "pentatonic": "Pentatonic",
     "twoOctaveScale": "Two-octave scale",
-    "clear": "Clear",
-    "backspace": "Back",
-    "noNotes": "Tap notes above to add",
-    "play": "Play",
-    "stop": "Stop",
     "fingeringLegend": "Fingering: ● covered · ◐ half-hole · ○ open"
   }
 }

@@ -1,8 +1,4 @@
 {
-  "navbar": {
-    "title": "音乐工具箱",
-    "home": "首页"
-  },
   "home": {
     "title": "音乐工具箱",
     "pitchEcho": "音高回声",
@@ -17,11 +13,19 @@
   "common": {
     "start": "开始",
     "accuracy": "正确率",
-    "micError": "无法访问麦克风，请检查权限。"
+    "micError": "无法访问麦克风，请检查权限。",
+    "missing": "页面不存在",
+    "audioError": "无法播放音频",
+    "solfege": "唱名",
+    "presets": "预设",
+    "clear": "清除",
+    "backspace": "退格",
+    "noNotes": "点击上方唱名添加",
+    "play": "试听",
+    "stop": "停止",
+    "pentatonic": "五声音阶"
   },
   "pitchEcho": {
-    "title": "Pitch Echo",
-    "desc": "麦克风音高检测",
     "landscapeHint": "建议横屏使用以获得更好体验",
     "dbThreshold": "分贝阈值：{{value}}dB"
   },
@@ -32,50 +36,22 @@
     "clickToReveal": "点击查看",
     "listening": "听音中...",
     "clickToStart": "点击下方按钮开始",
-    "playing": "播放中...",
     "nextQuestion": "下一题",
     "gotIt": "听出来了",
-    "missedIt": "没听出来",
-    "noteNames": {
-      "C": "Do",
-      "D": "Re",
-      "E": "Mi",
-      "F": "Fa",
-      "G": "Sol",
-      "A": "La",
-      "B": "Si"
-    }
+    "missedIt": "没听出来"
   },
   "recorder": {
-    "title": "竖笛指法",
     "key": "调号",
-    "solfege": "唱名",
-    "presets": "预设",
     "majorScale": "大调",
-    "minorScale": "自然小调",
-    "pentatonic": "五声音阶",
-    "clear": "清除",
-    "backspace": "退格",
-    "noNotes": "点击上方唱名添加",
-    "play": "试听",
-    "stop": "停止"
+    "minorScale": "自然小调"
   },
   "tinWhistle": {
-    "title": "哨笛指法",
     "firstOctave": "第一八度",
     "secondOctave": "第二八度（超吹）",
     "thirdOctave": "第三八度（强超吹）",
-    "solfege": "唱名",
-    "presets": "预设",
     "dMajor": "D 大调",
     "gMajor": "G 大调",
-    "pentatonic": "五声音阶",
     "twoOctaveScale": "两个八度音阶",
-    "clear": "清除",
-    "backspace": "退格",
-    "noNotes": "点击上方唱名添加",
-    "play": "试听",
-    "stop": "停止",
     "fingeringLegend": "指法图例：● 全按 · ◐ 半孔 · ○ 打开"
   }
 }

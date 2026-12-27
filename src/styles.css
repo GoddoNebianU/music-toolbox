@@ -1,13 +1,25 @@
-@import "tailwindcss";
-@import "@goddonebianu/design-system/globals.css";
-/* Design-system components ship TypeScript source; Tailwind must scan them
-   (path is relative to this file: src -> web-music -> apps -> repo root). */
-@source "../packages/design-system/src";
-
-/* 老维文（Arabic script）显示 — 内联 Uyghur 片段由 `font-ug` 包裹时，
- * 统一字号与行高，避免阿拉伯字母在密集中文行内拥挤。
- */
-.font-ug {
-  font-size: 1.18em;
-  line-height: 1.7;
+@import "tailwindcss" source("./");
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+  nav,
+  main {
+    @apply mx-auto max-w-7xl px-4;
+  }
+  section {
+    @apply flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6;
+  }
+  p {
+    @apply text-sm text-slate-600;
+  }
+  button {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-teal-700 px-3 text-sm font-medium text-white hover:brightness-95 disabled:cursor-default disabled:opacity-50;
+  }
+  button.secondary {
+    @apply bg-slate-100 text-slate-800;
+  }
+  button.stop {
+    @apply bg-red-700;
+  }
 }
