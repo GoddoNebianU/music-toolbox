@@ -1,6 +1,10 @@
 # 音乐工具箱
 
+[English](README.en.md)
+
 [音乐站](https://music.lernu.cc)提供实时音高检测、听音自测、竖笛和 D 调哨笛指法查询。音频在浏览器内处理。麦克风需要 HTTPS 或 localhost。
+
+![音乐工具箱首页](screenshots/home-zh.png)
 
 ## 本地运行
 
